@@ -1,20 +1,35 @@
 # carbide
 
-> Car listing aggregator across 10 sources, priced against real sold comps
+> Car listing aggregator across 10 sources, priced against real sold comps, with a local JSON API
 
-# Carbide: a working car aggregator prototype
+# Carbide: car listing aggregator with sold-price comps
+
+Carbide is a zero-dependency Node.js car listing aggregator that merges 10 sources into one deduplicated corpus and prices every car against real completed auction sales, queried through a local JSON API and a single-page web UI.
+
+**2,118 listings across 10 sources, deduped to 2,086 unique cars, plus 169 verified sold records.** The corpus is a committed snapshot in `data/`, not a live feed.
+
+## Quick start
 
 ```bash
-npm start          # dev server on http://localhost:4173
-npm run build      # static site into dist/, deployable anywhere
+git clone https://github.com/nirholas/carbide
+cd carbide
+npm start          # dev server and JSON API on http://localhost:4173 (override with PORT)
+npm run build      # static site into dist/, deployable on any static host
 ```
 
-Zero dependencies and no bundler. Node 18+ for the dev server; the built site
-needs no server at all.
+No `npm install` is needed: there are no runtime dependencies and no bundler. `package.json` requires Node `^22.20.0 || >=24.5.0`. The collectors in `scraper/` are the only code that needs a package, and it is `playwright`, installed separately.
 
-**2,118 listings across 10 sources, deduped to 2,086 unique cars, plus 169 verified sold records.**
+Ask what a BMW i8 really sells for:
+
+```bash
+curl "http://localhost:4173/api/comps?model=i8"
+# {"n":48,"median":64444,"low":38000,"high":86000,"recent":[...]}
+
+curl "http://localhost:4173/api/search?model=i8&hideOutliers=1&sort=price&limit=5"
+```
 
 ---
+
 
 ## What this does that AutoTempest does not
 
@@ -100,14 +115,14 @@ coverage instead of implying the median is mileage-adjusted.
 
 ## Getting more data in
 
-`../scraper/` holds the collectors:
+`scraper/` holds the collectors (they import `playwright`, which is not in `package.json`, so run `npm install playwright` first):
 
 | File | Does |
 |---|---|
 | `run.mjs` | AutoTempest per model+sort, plus CarMax JSON-LD |
 | `hunt.mjs` | Multi-marque sweep |
 | `bat.mjs` | BringATrailer sold prices |
-| `probe.mjs` | **Reachability prober. Run in CI, defenses change without notice** |
+| `probe.mjs` | **Reachability prober. Re-run it regularly, defenses change without notice** |
 
 Re-run any of them, then regenerate `data/` and restart.
 
@@ -175,6 +190,35 @@ Every one produced *plausible-looking wrong data*, which is far worse than an er
 
 Respect `robots.txt`, rate limit, prefer documented APIs, and keep the free NHTSA layer
 (vPIC decode, recalls with the `parkIt` flag) doing as much enrichment as it can.
+
+## FAQ
+
+### What is Carbide?
+A prototype car aggregator in the style of AutoTempest, with the sold-price view of BringATrailer. It merges listings from 10 sources, removes duplicates across sources, and shows what comparable cars actually sold for next to the asking price.
+
+### Which sources does it aggregate?
+Cars.com, CarGurus, Carvana, TrueCar, Cars & Bids, CarMax, eBay Motors, Hemmings, PrivateAuto and Sotheby's Motorsport. The sold prices come from completed BringATrailer auctions.
+
+### Is the data live?
+No. `data/listings.json` and `data/sold.json` are snapshots produced by the scripts in `scraper/`. Re-run a collector, regenerate `data/`, and restart the server to refresh them.
+
+### How does it rate a deal?
+Each car is compared with the median of its own model and 2-year band, not the whole market. A price below 62% of the model's first quartile is flagged "Verify title", since that usually means a salvage title.
+
+### How are duplicate listings handled?
+The same model, year and exact mileage with prices within 3% is treated as one car. It is shown once, with the cheapest URL kept and the other sources listed as "+N sites".
+
+### Does it need a server to deploy?
+No. `npm run build` copies the page, `engine.mjs` and the two data files into `dist/`. The same query engine runs in the browser, so any static host works.
+
+### What does the JSON API expose?
+`/api/facets`, `/api/search`, `/api/comps`, `/api/sold` and `/api/sold-facets`, all GET and all JSON. The same endpoints are documented for Claude Code in the `car-price-comps` skill under `plugins/carbide/`.
+
+### Can I use it with Claude Code?
+Yes. `.claude-plugin/marketplace.json` publishes the `carbide` plugin, which carries the `car-price-comps` skill for pricing a used car against sold comps.
+
+### What license is it under?
+MIT, see `LICENSE`.
 
 ## Star History
 

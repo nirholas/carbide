@@ -2,7 +2,29 @@
   "name": "carbide",
   "version": "0.1.0",
   "private": true,
-  "description": "Car listing aggregator with sold-price comparables. Zero runtime dependencies.",
+  "description": "Car listing aggregator across 10 sources, priced against real sold comps, with a local JSON API. Zero runtime dependencies.",
+  "keywords": [
+    "car-listings",
+    "car-aggregator",
+    "used-cars",
+    "sold-comps",
+    "auction-prices",
+    "price-comparison",
+    "deal-rating",
+    "automotive",
+    "nodejs",
+    "json-api"
+  ],
+  "homepage": "https://github.com/nirholas/carbide#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nirholas/carbide.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nirholas/carbide/issues"
+  },
+  "author": "nirholas",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": "^22.20.0 || >=24.5.0"
@@ -12,6 +34,5 @@
     "probe": "node scraper/probe.mjs",
     "build": "node build.mjs",
     "preview": "node build.mjs && npx --yes serve dist -l 4200"
-  },
-  "license": "MIT"
+  }
 }

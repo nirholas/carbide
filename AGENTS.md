@@ -4,34 +4,35 @@ Operating notes for AI coding agents (Claude Code, Codex, Cursor, Copilot and ot
 
 ## What this repository is
 
-Car listing aggregator across 10 sources, priced against real sold comps
+Car listing aggregator across 10 sources, priced against real sold comps. A zero-dependency Node server (`server.mjs`) and a browser build share one query engine, `public/engine.mjs`. Data lives in `data/listings.json` and `data/sold.json`; collectors are in `scraper/`.
 
 - Source: https://github.com/nirholas/carbide
 - Primary language: JavaScript
 
 ## Repository layout
 
-- `data/`
-- `public/`
-- `research/`
-- `scraper/`
-- `README.md`
-- `package.json`
+- `server.mjs`: dev server and JSON API
+- `build.mjs`: assembles the static site into `dist/`
+- `public/`: `index.html` single-file frontend and `engine.mjs` query engine
+- `data/`: normalized listings and sold records (snapshots)
+- `scraper/`: Playwright collectors
+- `plugins/carbide/`: Claude Code plugin with the `car-price-comps` skill
+- `research/`: notes from reachability testing
+- `HANDOFF.md`: build history and open work
 
 ## Setup
 
-```bash
-npm install
-```
+There are no runtime dependencies, so there is nothing to install. Node `^22.20.0 || >=24.5.0` is required. Only the collectors in `scraper/` import a package (`playwright`), which you install on demand with `npm install playwright`.
 
 ## Commands
 
 | Task | Command |
 |---|---|
-| start | `npm start` |
-| build | `npm run build` |
+| start | `npm start` (dev server and JSON API on port 4173, `PORT` overrides) |
+| build | `npm run build` (static site into `dist/`) |
+| probe | `npm run probe` (reachability check of listing sites, needs `playwright`) |
 
-Run the test and lint commands above before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+There is no test suite or linter. After a change, run `npm start`, check the startup log counts (2118 listings, 10 sources, 169 sold records) and query `/api/comps?model=i8`.
 
 ## Conventions
 

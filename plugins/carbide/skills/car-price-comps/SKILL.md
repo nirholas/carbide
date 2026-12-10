@@ -15,7 +15,7 @@ cd carbide
 npm start          # node server.mjs, http://localhost:4173 (override with PORT)
 ```
 
-There is no install step because there are no dependencies. Node 18 or newer is required. `npm run build` writes a static site to `dist/`, and `npm run probe` and the `scraper/` scripts are collection tools you do not need for queries.
+There is no install step because there are no dependencies. Node `^22.20.0` or `>=24.5.0` is required, as set in `package.json`. `npm run build` writes a static site to `dist/`, and `npm run probe` and the `scraper/` scripts are collection tools you do not need for queries.
 
 ## API (all GET, JSON)
 
